@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>魔幻美顏艙：XYZ三軸全息面部筋膜拉提與光子緊致系統</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: radial-gradient(circle at center, #0a0512 0%, #020617 100%);
+            color: #ffffff;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #f43f5e, #fb7185, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1.5px;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        p.subtitle {
+            font-size: 0.9rem;
+            color: #f472b6;
+            opacity: 0.9;
+            letter-spacing: 0.5px;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 460px 1fr;
+            gap: 24px;
+            width: 100%;
+            max-width: 1420px;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        .panel-left {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: rgba(30, 41, 59, 0.45);
+            border: 1px solid rgba(244, 63, 94, 0.2);
+            border-radius: 18px;
+            padding: 20px;
+        }
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            background: #020617;
+            border-radius: 14px;
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.9), 0 0 20px rgba(244, 63, 94, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        #canvas-status {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(2, 6, 23, 0.75);
+            color: #fb7185;
+            font-weight: 900;
+            letter-spacing: 2px;
+            font-size: 18px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 20;
+            text-align: center;
+            padding: 20px;
+        }
+        .panel-right {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .row-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        label {
+            font-size: 0.85rem;
+            color: #ffffff;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+        select, input[type="text"], input[type="date"], textarea {
+            width: 100%;
+            padding: 8px 10px;
+            background: rgba(2, 6, 23, 0.85);
+            border: 1px solid #e11d48;
+            color: #ffffff;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 50px;
+        }
+        select option {
+            background: #0f172a;
+            color: #ffffff;
+        }
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: #fb7185;
+            box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2);
+        }
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: rgba(2, 6, 23, 0.65);
+            border: 1px solid #e11d48;
+            border-radius: 8px;
+            padding: 8px 12px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+        .checkbox-grid::-webkit-scrollbar { width: 4px; }
+        .checkbox-grid::-webkit-scrollbar-thumb { background: #fb7185; border-radius: 2px; }
+        .checkbox-grid label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            color: #ffffff;
+            font-weight: 400;
+        }
+        input[type="checkbox"] {
+            accent-color: #fb7185;
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            max-height: 130px;
+            overflow-y: auto;
+            background: rgba(2, 6, 23, 0.85);
+            border: 1px solid #e11d48;
+            border-radius: 8px;
+            padding: 8px;
+        }
+        .tag-container::-webkit-scrollbar { width: 4px; }
+        .tag-container::-webkit-scrollbar-thumb { background: #fb7185; border-radius: 2px; }
+        .tag-btn {
+            background: rgba(136, 19, 55, 0.6);
+            color: #ffffff;
+            border: 1px solid #e11d48;
+            padding: 4px 8px;
+            font-size: 0.73rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tag-btn:hover { background: #e11d48; border-color: #fb7185; }
+        .tag-btn.selected {
+            background: #e11d48;
+            color: #ffffff;
+            border-color: #fb7185;
+            font-weight: 700;
+            box-shadow: 0 0 10px rgba(244, 63, 94, 0.6);
+        }
+        .axis-screen {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            background: rgba(2, 6, 23, 0.75);
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            border-radius: 10px;
+            padding: 8px 6px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .axis-col { display: flex; flex-direction: column; min-width: 0; }
+        .axis-col:not(:first-child) { border-left: 1px solid rgba(244, 63, 94, 0.25); padding-left: 6px; }
+        .axis-title { font-size: 8px; font-weight: 900; font-family: monospace; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .axis-val { font-size: 10.5px; font-family: monospace; font-weight: 900; color: #f8fafc; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .axis-sub { font-size: 7.5px; color: #94a3b8; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        
+        .code-display-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .code-box-pos {
+            background: rgba(127, 29, 29, 0.25);
+            border: 1px solid rgba(127, 29, 29, 0.4);
+            border-radius: 8px;
+            padding: 8px;
+        }
+        .code-box-inv {
+            background: rgba(6, 78, 59, 0.25);
+            border: 1px solid rgba(6, 78, 59, 0.4);
+            border-radius: 8px;
+            padding: 8px;
+        }
+        
+        .btn-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 10px;
+        }
+        button {
+            padding: 10px;
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
+        }
+        button:hover { opacity: 0.92; transform: translateY(-1px); }
+        button.active {
+            background: linear-gradient(135deg, #059669, #047857);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.5);
+        }
+        button.batch-btn {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+        }
+        button.mute-btn {
+            background: linear-gradient(135deg, #334155, #1e293b);
+            box-shadow: 0 4px 12px rgba(51, 65, 85, 0.35);
+        }
+        button.mute-btn.muted {
+            background: linear-gradient(135deg, #991b1b, #7f1d1d);
+            box-shadow: 0 4px 12px rgba(153, 27, 27, 0.35);
+        }
+        .file-ops {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        .file-ops button {
+            font-size: 0.78rem;
+            padding: 6px;
+            background: rgba(30, 41, 59, 0.9);
+            box-shadow: none;
+        }
+        .resident-list-view {
+            width: 100%;
+            max-height: 45px;
+            overflow-y: auto;
+            background: rgba(2, 6, 23, 0.85);
+            border: 1px solid #e11d48;
+            border-radius: 8px;
+            padding: 6px;
+            font-size: 0.78rem;
+        }
+        .resident-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 6px;
+            border-bottom: 1px solid rgba(225, 29, 72, 0.4);
+        }
+        .resident-item:last-child { border-bottom: none; }
+        .del-resident {
+            background: #991b1b;
+            color: #fff;
+            border: none;
+            padding: 2px 5px;
+            font-size: 0.7rem;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: none;
+        }
+        .log-box {
+            margin-top: 10px;
+            width: 100%;
+            background: rgba(2, 2, 5, 0.95);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            border-radius: 12px;
+            padding: 12px 14px;
+            height: 130px;
+            overflow-y: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.78rem;
+            color: #fb7185;
+            line-height: 1.4;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+        }
+        .log-box::-webkit-scrollbar { width: 4px; }
+        .log-box::-webkit-scrollbar-thumb { background: #fb7185; border-radius: 2px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>魔幻美顏艙：XYZ三軸全息面部筋膜拉提與光子緊致系統</h1>
+        <p class="subtitle">Magic Facial Lifting Chamber V1.0: Facial SMAS Facelift & Scalar Wave Anti-Aging Engine</p>
+    </header>
+
+    <div class="container">
+        <!-- 左側面板：面部黃金比例與膠原蛋白光子 Canvas 動畫 -->
+        <div class="panel-left">
+            <div class="canvas-wrapper">
+                <canvas id="matrixCanvas" width="480" height="480"></canvas>
+                <div id="canvas-status"><span>面部筋膜拉提與光子緊致中...</span></div>
+            </div>
+            <p style="font-size: 0.78rem; color: #fbcfe8; text-align: center; font-weight: 600;">✨ 珍珠母光美顏晶體核心・XYZ三軸面部張力向上提拉共振場</p>
+            
+            <!-- XYZ 三軸解算屏 (專為面部拉提調整) -->
+            <div class="axis-screen">
+                <div class="axis-col">
+                    <span class="axis-title" style="color: #fb7185;">🌐 X軸面部對稱</span>
+                    <span id="calc-x-delta" class="axis-val">ΔΦx = 0.000</span>
+                    <span id="calc-x-status" class="axis-sub">黃金比例對齊</span>
+                </div>
+                <div class="axis-col">
+                    <span class="axis-title" style="color: #f43f5e;">🔱 Y軸抗重力梯度</span>
+                    <span id="calc-y-gradient" class="axis-val">∇Vy = 1.618φ</span>
+                    <span id="calc-y-status" class="axis-sub">向上提拉鎖定</span>
+                </div>
+                <div class="axis-col">
+                    <span class="axis-title" style="color: #c084fc;">🌌 Z軸膠原深層深度</span>
+                    <span id="calc-z-depth" class="axis-val">Ψ(z) = 0.000</span>
+                    <span id="calc-z-status" class="axis-sub">再生脈衝同步</span>
+                </div>
+            </div>
+
+            <!-- 標量波正反相代碼對撞區 (針對鬆弛與下垂) -->
+            <div class="code-display-grid">
+                <div class="code-box-pos">
+                    <span style="font-size: 9px; color: #f87171; display: block; margin-bottom: 2px;">下垂鬆弛卡點碼 (正相)</span>
+                    <span id="lbl-target-code" style="font-size: 14px; font-family: monospace; font-weight: 700; color: #ef4444; letter-spacing: 2px;">111111</span>
+                </div>
+                <div class="code-box-inv">
+                    <span style="font-size: 9px; color: #34d399; display: block; margin-bottom: 2px;">反轉抗重力向量 (反相)</span>
+                    <span id="lbl-inverse-code" style="font-size: 14px; font-family: monospace; font-weight: 700; color: #34d399; letter-spacing: 2px;">000000</span>
+                </div>
+            </div>
+
+            <div class="log-box" id="logBox">
+                [系統初始化] 魔幻美顏艙與面部筋膜拉提核心連線完畢，珍珠母光與抗重力標量波就緒...<br>
+            </div>
+        </div>
+
+        <!-- 右側控制面板 -->
+        <div class="panel-right">
+            <div class="control-group">
+                <label for="clientSelect">選擇美顏常駐目標 (自動帶入專屬配置)</label>
+                <select id="clientSelect">
+                    <option value="">-- 載入常駐美顏名單或手動輸入 --</option>
+                </select>
+            </div>
+
+            <div class="row-group">
+                <div class="control-group">
+                    <label for="clientName">姓名</label>
+                    <input type="text" id="clientName" placeholder="請輸入姓名">
+                </div>
+                <div class="control-group">
+                    <label for="clientDob">出生日期／個人能量標記</label>
+                    <input type="text" id="clientDob" placeholder="例如：1990-01-01 或 能量代號">
+                </div>
+            </div>
+
+            <div class="row-group">
+                <div class="control-group">
+                    <label for="remoteTracking">遠距人身追蹤</label>
+                    <input type="text" id="remoteTracking" value="人身追蹤" placeholder="人身追蹤座標">
+                </div>
+                <div class="control-group">
+                    <label for="consciousnessAlignment">意識對位</label>
+                    <input type="text" id="consciousnessAlignment" value="意識對位" placeholder="意識對位強度">
+                </div>
+            </div>
+
+            <div class="file-ops">
+                <button type="button" id="saveClientBtn">新增至常駐美顏名單</button>
+                <button type="button" id="exportListBtn">下載名單 (JSON)</button>
+                <button type="button" onclick="document.getElementById('importFile').click()">上傳名單 (JSON)</button>
+                <input type="file" id="importFile" accept=".json" style="display: none;">
+            </div>
+
+            <div class="control-group">
+                <label>常駐美顏名單預覽 (<span id="residentCount">0</span> 筆項目)</label>
+                <div class="resident-list-view" id="residentListView">
+                    <div style="color: #fbcfe8; text-align: center; padding: 4px;">目前尚無常駐美顏紀錄</div>
+                </div>
+            </div>
+
+            <!-- 1. 美顏光頻與光射線核心 -->
+            <div class="control-group">
+                <label>1. 光頻、光射線與標量波抗衰核心（可複選疊加）</label>
+                <div class="checkbox-grid" id="colorRayGrid">
+                    <label><input type="checkbox" name="colorRay" value="珍珠母光膠原蛋白深度活化" checked> 珍珠母光膠原蛋白深度活化</label>
+                    <label><input type="checkbox" name="colorRay" value="玫瑰金光子緊致提拉射線" checked> 玫瑰金光子緊致提拉射線</label>
+                    <label><input type="checkbox" name="colorRay" value="高頻虹光面部微循環淨化" checked> 高頻虹光面部微循環淨化</label>
+                    <label><input type="checkbox" name="colorRay" value="7階標量波抗重力反轉消融" checked> 7階標量波抗重力反轉消融</label>
+                    <label><input type="checkbox" name="colorRay" value="黃金比例離子冷光美白緊致" checked> 黃金比例離子冷光美白緊致</label>
+                    <label><input type="checkbox" name="colorRay" value="大角星無重力筋膜上提場" checked> 大角星無重力筋膜上提場</label>
+                </div>
+            </div>
+
+            <!-- 2. 面部幾何與防護矩陣 -->
+            <div class="control-group">
+                <label>2. 幾何、DNA活化與青春永駐防護矩陣（可複選疊加）</label>
+                <div class="checkbox-grid" id="crystalGridGrid">
+                    <label><input type="checkbox" name="crystalGrid" value="黃金分割面部黃金網格鎖定" checked> 黃金分割面部黃金網格鎖定</label>
+                    <label><input type="checkbox" name="crystalGrid" value="12螺旋DNA青春密碼光子活化" checked> 12螺旋DNA青春密碼光子活化</label>
+                    <label><input type="checkbox" name="crystalGrid" value="女神阿佛洛狄忒美之幾何符碼" checked> 女神美之幾何符碼注入</label>
+                    <label><input type="checkbox" name="crystalGrid" value="大角星量子立體面部縫合鎖定" checked> 大角星量子立體面部縫合鎖定</label>
+                    <label><input type="checkbox" name="crystalGrid" value="十二維度源頭凍齡防護光罩" checked> 十二維度源頭凍齡防護光罩</label>
+                </div>
+            </div>
+
+            <div class="row-group">
+                <div class="control-group">
+                    <label for="freqSelect">3. 美顏再生主頻率 (Hz)</label>
+                    <select id="freqSelect">
+                        <option value="528" selected>528 Hz - 奇蹟轉化、細胞再生與逆齡修復</option>
+                        <option value="432">432 Hz - 宇宙黃金比例與面部神經全面放鬆</option>
+                        <option value="285">285 Hz - 組織修復、筋膜回彈與深層緊致</option>
+                        <option value="639">639 Hz - 細胞和諧與面部微循環流暢</option>
+                        <option value="963">963 Hz - 高維度青春對齊與完美面容定錨</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="collisionMultiplier">4. 抗重力對撞強度 / 循環倍數</label>
+                    <select id="collisionMultiplier">
+                        <option value="1">1 次（標準單次提拉）</option>
+                        <option value="3" selected>3 次（深度三倍抗衰對撞）</option>
+                        <option value="5">5 次（強力五重緊致消融）</option>
+                        <option value="7">7 次（極速七重提拉歸零）</option>
+                        <option value="9">9 次（九維至臻童顏完全定錨）</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 專屬面部拉提與美顏快速標籤 -->
+            <div class="control-group">
+                <label>快速面部美顏與拉提標籤點擊（點選自動計算XYZ與對撞碼）</label>
+                <div class="tag-container" id="tagContainer">
+                    <button type="button" class="tag-btn" data-val="全面部SMAS筋膜層抗重力向上提拉與緊致" data-code="111111" data-inv="000000" data-xyz="0.0,0.85,1.5">全面部筋膜層向上提拉</button>
+                    <button type="button" class="tag-btn" data-val="蘋果肌復位、飽滿度提升與膠原蛋白重塑" data-code="111101" data-inv="000010" data-xyz="0.06,0.65,1.8">蘋果肌復位與膠原重塑</button>
+                    <button type="button" class="tag-btn" data-val="下顎線輪廓雕塑、雙下巴消除與緊致定錨" data-code="001111" data-inv="110000" data-xyz="0.0,0.35,1.4">下顎線雕塑與雙下巴消除</button>
+                    <button type="button" class="tag-btn" data-val="眼周細紋淡化、眼尾上提與黑眼圈光子淨化" data-code="111100" data-inv="000011" data-xyz="0.0,0.78,1.2">眼周細紋淡化與眼尾上提</button>
+                    <button type="button" class="tag-btn" data-val="法令紋與木偶紋深層填平、標量波對撞消融" data-code="101110" data-inv="010001" data-xyz="0.04,0.55,1.6">法令紋木偶紋深層填平</button>
+                    <button type="button" class="tag-btn" data-val="額頭抬頭紋平撫、眉毛上提與放鬆解離" data-code="101000" data-inv="010111" data-xyz="0.0,0.88,1.3">額頭抬頭紋平撫與眉毛上提</button>
+                    <button type="button" class="tag-btn" data-val="面部淋巴排毒、水腫消除與緊致透亮光彩" data-code="100011" data-inv="011100" data-xyz="0.0,0.5,1.1">面部淋巴排毒與水腫消除</button>
+                    <button type="button" class="tag-btn" data-val="頸部肌膚緊致、頸紋淡化與抗衰防護定錨" data-code="101100" data-inv="010011" data-xyz="0.0,0.25,1.5">頸部肌膚緊致與頸紋淡化</button>
+                    <button type="button" class="tag-btn" data-val="全息童顏光網重建、細胞再生與逆齡定錨" data-code="111111" data-inv="000000" data-xyz="0.0,0.6,2.5">全息童顏光網重建與逆齡</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>標靶面部部位 / 提拉美顏參數輸入欄位</label>
+                <input type="text" id="customPart" value="全面部SMAS筋膜層抗重力向上提拉與緊致" placeholder="點擊上方標籤，或在此自行輸入面部目標...">
+            </div>
+
+            <div class="control-group">
+                <label>✨ 輸入您希望在魔幻美顏艙中寫入的新實相與凍齡意圖</label>
+                <textarea id="newScriptInput" placeholder="請在此描述面部緊致拉提後的完美年輕狀態...">此處的面部皮膚與 SMAS 筋膜層已透過 XYZ 三軸抗重力解算與標量波對撞完美向上提拉。下垂與紋路信號已徹底歸零，膠原蛋白高度增生，大角星量子美顏網格與 12D 凍齡防護罩已完美封存此青春態。</textarea>
+            </div>
+
+            <div class="btn-row">
+                <button id="toggleAudioBtn">啟動魔幻逆齡美顏高維頻率場</button>
+                <button id="muteBtn" class="mute-btn" disabled>靜音</button>
+            </div>
+            <div class="btn-row">
+                <button id="dissolveBtn" class="active">✨ 執行 XYZ三軸抗重力美顏對撞拉提</button>
+                <button id="batchDissolveBtn" class="batch-btn">一鍵批次面部自動拉提與凍齡</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const logBox = document.getElementById('logBox');
+        
+        let isRunning = false;
+        let isMuted = false;
+        let audioCtx = null;
+        let oscillator = null;
+        let gainNode = null;
+
+        let residentList = JSON.parse(localStorage.getItem('magic_facial_lifting_residents_v1') || '[]');
+
+        const customPartInput = document.getElementById('customPart');
+        const newScriptInput = document.getElementById('newScriptInput');
+        let tagButtons = document.querySelectorAll('.tag-btn');
+        const freqSelect = document.getElementById('freqSelect');
+        const collisionMultiplierSelect = document.getElementById('collisionMultiplier');
+        
+        const colorRayBoxes = document.querySelectorAll('input[name="colorRay"]');
+        const crystalGridBoxes = document.querySelectorAll('input[name="crystalGrid"]');
+
+        let currentActiveCode = "111111";
+        let currentActiveInv = "000000";
+
+        // 珍珠母光與玫瑰金幾何美顏 Canvas 動態核心
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        let rotationAngle = 0;
+
+        function drawFacialMatrix() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            
+            const r = 50; 
+            rotationAngle += 0.0012;
+
+            // 繪製多層象徵面部黃金比例與能量提拉的幾何光環
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.4)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 140, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(192, 132, 252, 0.5)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 100, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 旋轉的黃金比例向上提拉星形網格
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(rotationAngle);
+            ctx.strokeStyle = 'rgba(251, 113, 133, 0.7)';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+                let angle = i * (Math.PI / 3);
+                let x = Math.cos(angle) * 75;
+                let y = Math.sin(angle) * 75;
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.stroke();
+            ctx.restore();
+
+            // 逆向旋轉的珍珠母光核心
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(-rotationAngle * 1.5);
+            ctx.strokeStyle = 'rgba(252, 231, 243, 0.6)';
+            ctx.lineWidth = 1.0;
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                let angle = i * (Math.PI / 4);
+                let x = Math.cos(angle) * 45;
+                let y = Math.sin(angle) * 45;
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.stroke();
+            ctx.restore();
+
+            // 中心脈動核心
+            let pulse = 6 + Math.sin(rotationAngle * 4) * 3;
+            ctx.fillStyle = '#fb7185';
+            ctx.beginPath();
+            ctx.arc(cx, cy, pulse, 0, Math.PI * 2);
+            ctx.fill();
+
+            requestAnimationFrame(drawFacialMatrix);
+        }
+        drawFacialMatrix();
+
+        function bindTagEvents() {
+            tagButtons = document.querySelectorAll('.tag-btn');
+            tagButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    tagButtons.forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    const val = btn.getAttribute('data-val');
+                    const code = btn.getAttribute('data-code');
+                    const inv = btn.getAttribute('data-inv');
+                    const xyzStr = btn.getAttribute('data-xyz');
+                    
+                    customPartInput.value = val;
+                    currentActiveCode = code;
+                    currentActiveInv = inv;
+
+                    document.getElementById('lbl-target-code').innerText = code;
+                    document.getElementById('lbl-inverse-code').innerText = inv;
+
+                    if (xyzStr) {
+                        const parts = xyzStr.split(',').map(Number);
+                        updateXYZSolverDisplay({ x: parts[0], y: parts[1], z: parts[2] });
+                    }
+
+                    log(`[美顏標靶切換] 已選擇快捷美顏標籤：【${val}】 | 正相碼: ${code} | 反相碼: ${inv}`);
+                });
+            });
+        }
+        bindTagEvents();
+
+        function updateXYZSolverDisplay(pos) {
+            let xDelta = Math.abs(pos.x * 3.1415).toFixed(3);
+            document.getElementById('calc-x-delta').innerText = `ΔΦx = ${xDelta}`;
+            document.getElementById('calc-x-status').innerText = "黃金比例對齊";
+
+            let yGrad = (1.618 + Math.abs(pos.y * 1.0)).toFixed(3);
+            document.getElementById('calc-y-gradient').innerText = `∇Vy = ${yGrad}φ`;
+            document.getElementById('calc-y-status').innerText = "向上提拉鎖定";
+
+            let zDepth = (Math.abs(pos.z) * 10.0).toFixed(3);
+            document.getElementById('calc-z-depth').innerText = `Ψ(z) = ${zDepth}`;
+            document.getElementById('calc-z-status').innerText = "膠原再生同步";
+        }
+
+        customPartInput.addEventListener('input', () => {
+            tagButtons.forEach(b => b.classList.remove('selected'));
+        });
+
+        function getCheckedValues(nodeList) {
+            return Array.from(nodeList).filter(el => el.checked).map(el => el.value);
+        }
+
+        function setCheckedValues(nodeList, values) {
+            nodeList.forEach(el => { el.checked = values.includes(el.value); });
+        }
+
+        function updateClientUI() {
+            const select = document.getElementById('clientSelect');
+            const listView = document.getElementById('residentListView');
+            const countSpan = document.getElementById('residentCount');
+            
+            select.innerHTML = '<option value="">-- 載入常駐美顏名單或手動輸入 --</option>';
+            residentList.forEach((client, index) => {
+                const opt = document.createElement('option');
+                opt.value = index;
+                opt.textContent = `${client.name} - ${client.customPart.substring(0, 10)}... (${client.freq}Hz / ${client.multiplier || 1}x)`;
+                select.appendChild(opt);
+            });
+
+            countSpan.textContent = residentList.length;
+
+            if (residentList.length === 0) {
+                listView.innerHTML = '<div style="color: #fbcfe8; text-align: center; padding: 4px;">目前尚無常駐美顏紀錄</div>';
+            } else {
+                listView.innerHTML = '';
+                residentList.forEach((client, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'resident-item';
+                    item.innerHTML = `
+                        <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px;">
+                            <strong>${client.name}</strong> 
+                            <span style="color:#fb7185; font-size:0.7rem;">[${client.freq}Hz | ${client.multiplier || 1}x]</span>
+                            <span style="color:#ffffff; font-size:0.7rem; opacity:0.9;">| ${client.customPart}</span>
+                        </div>
+                        <button class="del-resident" onclick="removeResident(${index})">刪除</button>
+                    `;
+                    listView.appendChild(item);
+                });
+            }
+        }
+        updateClientUI();
+
+        window.removeResident = function(index) {
+            const removed = residentList.splice(index, 1);
+            localStorage.setItem('magic_facial_lifting_residents_v1', JSON.stringify(residentList));
+            updateClientUI();
+            log(`[名單移除] 已從常駐美顏名單刪除：${removed[0].name}`);
+        };
+
+        document.getElementById('clientSelect').addEventListener('change', (e) => {
+            const idx = e.target.value;
+            if (idx !== "") {
+                const client = residentList[idx];
+                document.getElementById('clientName').value = client.name;
+                document.getElementById('clientDob').value = client.dob || '';
+                document.getElementById('remoteTracking').value = client.remoteTracking || '人身追蹤';
+                document.getElementById('consciousnessAlignment').value = client.consciousnessAlignment || '意識對位';
+                freqSelect.value = client.freq || '528';
+                collisionMultiplierSelect.value = client.multiplier || '3';
+                
+                if (client.colorRays) setCheckedValues(colorRayBoxes, client.colorRays);
+                if (client.crystalGrids) setCheckedValues(crystalGridBoxes, client.crystalGrids);
+
+                if (client.customPart) {
+                    customPartInput.value = client.customPart;
+                    tagButtons.forEach(b => b.classList.remove('selected'));
+                }
+                if (client.code) {
+                    currentActiveCode = client.code;
+                    currentActiveInv = client.inv || "000000";
+                    document.getElementById('lbl-target-code').innerText = currentActiveCode;
+                    document.getElementById('lbl-inverse-code').innerText = currentActiveInv;
+                }
+                if (client.xyz) {
+                    updateXYZSolverDisplay(client.xyz);
+                }
+                if (client.newScript) {
+                    newScriptInput.value = client.newScript;
+                }
+                
+                log(`[配置載入] 已載入【${client.name}】之專屬美顏拉提配置。`);
+            }
+        });
+
+        document.getElementById('saveClientBtn').addEventListener('click', () => {
+            const name = document.getElementById('clientName').value.trim();
+            const dob = document.getElementById('clientDob').value;
+            const remoteTracking = document.getElementById('remoteTracking').value;
+            const consciousnessAlignment = document.getElementById('consciousnessAlignment').value;
+            const freq = freqSelect.value;
+            const multiplier = collisionMultiplierSelect.value;
+            const customPart = customPartInput.value.trim();
+            const newScript = newScriptInput.value.trim();
+            
+            const colorRays = getCheckedValues(colorRayBoxes);
+            const crystalGrids = getCheckedValues(crystalGridBoxes);
+
+            if (!name) { alert('請輸入姓名'); return; }
+            if (!customPart) { alert('請輸入或選擇美顏標靶項目'); return; }
+
+            const clientData = { 
+                name, dob, remoteTracking, consciousnessAlignment, freq, multiplier, customPart, newScript, 
+                colorRays, crystalGrids, 
+                code: currentActiveCode, inv: currentActiveInv,
+                xyz: { x: 0.0, y: 0.85, z: 1.5 }
+            };
+
+            residentList.push(clientData);
+            log(`[名單新增] 已加入常駐美顏名單：【${name}】 - 目標【${customPart}】`);
+
+            localStorage.setItem('magic_facial_lifting_residents_v1', JSON.stringify(residentList));
+            updateClientUI();
+        });
+
+        document.getElementById('exportListBtn').addEventListener('click', () => {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(residentList, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", "magic_facial_lifting_resident_list.json");
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            log(`[資料匯出] 常駐美顏名單已成功下載。`);
+        });
+
+        document.getElementById('importFile').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const imported = JSON.parse(evt.target.result);
+                    if (Array.isArray(imported)) {
+                        residentList = imported;
+                        localStorage.setItem('magic_facial_lifting_residents_v1', JSON.stringify(residentList));
+                        updateClientUI();
+                        log(`[資料匯入] 成功匯入常駐美顏名單，共 ${residentList.length} 筆。`);
+                    } else { alert('檔案格式錯誤'); }
+                } catch(err) { alert('解析 JSON 失敗'); }
+            };
+            reader.readAsText(file);
+        });
+
+        function log(message) {
+            logBox.innerHTML += `> ${message}<br>`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        const toggleAudioBtn = document.getElementById('toggleAudioBtn');
+        const muteBtn = document.getElementById('muteBtn');
+
+        toggleAudioBtn.addEventListener('click', () => {
+            if (!isRunning) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                oscillator = audioCtx.createOscillator();
+                gainNode = audioCtx.createGain();
+
+                const freq = parseFloat(freqSelect.value);
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+                gainNode.gain.setValueAtTime(0.01, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.2, audioCtx.currentTime + 1.0);
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.start();
+
+                isRunning = true;
+                isMuted = false;
+                toggleAudioBtn.textContent = "關閉魔幻逆齡美顏高維頻率場";
+                toggleAudioBtn.classList.add('active');
+                muteBtn.disabled = false;
+                muteBtn.textContent = "靜音";
+                muteBtn.classList.remove('muted');
+                log(`[頻率諧波啟動] 美顏逆齡主頻 ${freq} Hz 輸出中（細胞再生與面部微循環共振）。`);
+            } else {
+                if (oscillator) { oscillator.stop(); oscillator.disconnect(); }
+                if (audioCtx) { audioCtx.close(); }
+                isRunning = false;
+                toggleAudioBtn.textContent = "啟動魔幻逆齡美顏高維頻率場";
+                toggleAudioBtn.classList.remove('active');
+                muteBtn.disabled = true;
+                muteBtn.textContent = "靜音";
+                muteBtn.classList.remove('muted');
+                isMuted = false;
+                log(`[頻率關閉] 美顏聲波場域已休眠。`);
+            }
+        });
+
+        muteBtn.addEventListener('click', () => {
+            if (!isRunning || !gainNode || !audioCtx) return;
+            if (!isMuted) {
+                gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+                isMuted = true;
+                muteBtn.textContent = "取消靜音";
+                muteBtn.classList.add('muted');
+                log(`[音頻靜音] 諧波已暫時靜音。`);
+            } else {
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                isMuted = false;
+                muteBtn.textContent = "靜音";
+                muteBtn.classList.remove('muted');
+                log(`[音頻恢復] 諧波已恢復輸出。`);
+            }
+        });
+
+        const dissolveBtn = document.getElementById('dissolveBtn');
+        const canvasStatus = document.getElementById('canvas-status');
+
+        dissolveBtn.addEventListener('click', () => {
+            const clientName = document.getElementById('clientName').value.trim() || "未具名貴賓 / 面部美顏";
+            const customPart = customPartInput.value.trim();
+            const currentFreq = freqSelect.value;
+            const multiplier = parseInt(collisionMultiplierSelect.value) || 1;
+            
+            const selectedColors = getCheckedValues(colorRayBoxes);
+            const selectedGrids = getCheckedValues(crystalGridBoxes);
+            
+            log(`✨ [美顏抗重力對撞啟動] 目標：【${clientName}】 | 頻率：[${currentFreq}Hz] | 對撞倍數：【${multiplier}x】`);
+            log(`  > 正相下垂碼: [${currentActiveCode}] ✖ 反相抗重力向量: [${currentActiveInv}]`);
+
+            let currentRound = 1;
+            let step = 1;
+            dissolveBtn.disabled = true;
+
+            const interval = setInterval(() => {
+                canvasStatus.style.opacity = "1";
+                canvasStatus.innerHTML = `<span style="color:#fb7185; font-weight:900; font-size:18px; margin-bottom:4px;">✨ 面部筋膜抗重力提拉 (${currentRound}/${multiplier})</span><span style="font-size:11px; color:#cbd5e1;">正相: ${currentActiveCode} ➔ 反相: ${currentActiveInv}</span>`;
+
+                if (step === 1) {
+                    log(`  > [第 ${currentRound}/${multiplier} 輪] 解算 XYZ 面部三軸黃金比例：X軸對稱、Y軸抗重力梯度、Z軸膠原深度...`);
+                } else if (step === 2) {
+                    log(`  > [第 ${currentRound}/${multiplier} 輪] 啟動 7 階標量波抗重力反轉，以 [${currentActiveInv}] 消除筋膜下垂記憶！`);
+                } else if (step === 3) {
+                    log(`  > [第 ${currentRound}/${multiplier} 輪] 注入珍珠母光與玫瑰金光子射線，深度活化膠原蛋白與彈力纖維...`);
+                } else if (step === 4) {
+                    log(`  > [第 ${currentRound}/${multiplier} 輪] 輸出 ${currentFreq} Hz 逆齡諧波，進行面部微循環排毒與細胞再生...`);
+                } else if (step === 5) {
+                    log(`  > [第 ${currentRound}/${multiplier} 輪] 織入大角星面部量子網格與 12D 凍齡防護光罩完美封存青春態...`);
+                } else if (step === 6) {
+                    if (currentRound < multiplier) {
+                        log(`  > [✓] 第 ${currentRound} 次面部提拉消融完成，準備進入下一輪深度緊致對撞...`);
+                        currentRound++;
+                        step = 1;
+                        return;
+                    } else {
+                        clearInterval(interval);
+                        canvasStatus.style.opacity = "0";
+                        dissolveBtn.disabled = false;
+                        log(`[✓✓] 【${multiplier}x 面部抗重力對撞與童顏定錨圓滿完成！】 貴賓【${clientName}】之【${customPart}】已完成高強度全息美顏拉提與凍齡封存！`);
+                        return;
+                    }
+                }
+                step++;
+            }, 300);
+        });
+
+        const batchDissolveBtn = document.getElementById('batchDissolveBtn');
+        batchDissolveBtn.addEventListener('click', () => {
+            if (residentList.length === 0) {
+                alert('常駐美顏名單中沒有個案可供批次拉提。');
+                return;
+            }
+
+            log(`✨ [批次魔幻美顏艙啟動] 開始依序自動執行所有常駐貴賓之全系列美顏拉提與凍齡防護（共 ${residentList.length} 筆）...`);
+            let clientIdx = 0;
+
+            function processNextClient() {
+                if (clientIdx >= residentList.length) {
+                    log(`[✓✓] 所有常駐貴賓之面部筋膜抗重力提拉與童顏定錨全部圓滿完成！`);
+                    return;
+                }
+
+                const client = residentList[clientIdx];
+                const clientFreq = client.freq || '528';
+                const clientMultiplier = parseInt(client.multiplier) || 1;
+                const clientPart = client.customPart || '全面部SMAS筋膜層抗重力向上提拉';
+                const code = client.code || "111111";
+                const inv = client.inv || "000000";
+
+                log(`--- [批次執行 ${clientIdx + 1}/${residentList.length}] 目標：【${client.name}】 | [${clientFreq}Hz | ${clientMultiplier}x] ---`);
+                log(`  > 標靶：【${clientPart}】 | 正相: ${code} ➔ 反相: ${inv}`);
+
+                let currentRound = 1;
+                let step = 1;
+                const interval = setInterval(() => {
+                    if (step === 1) {
+                        log(`  > [${client.name} - 第 ${currentRound}/${clientMultiplier} 輪] XYZ面部黃金比例與抗重力梯度對位中...`);
+                    } else if (step === 2) {
+                        log(`  > [${client.name} - 第 ${currentRound}/${clientMultiplier} 輪] 珍珠母光膠原活化與標量波抗衰對撞...`);
+                    } else if (step === 3) {
+                        log(`  > [${client.name} - 第 ${clientRound}/${clientMultiplier} 輪] 12D 凍齡防護光罩與緊致網格鎖定完畢。`);
+                    } else if (step === 4) {
+                        if (currentRound < clientMultiplier) {
+                            currentRound++;
+                            step = 1;
+                            return;
+                        } else {
+                            clearInterval(interval);
+                            log(`[✓] 貴賓【${client.name}】之 ${clientMultiplier}x 美顏提拉封存完畢。`);
+                            clientIdx++;
+                            setTimeout(processNextClient, 400);
+                            return;
+                        }
+                    }
+                    step++;
+                }, 220);
+            }
+
+            processNextClient();
+        });
+    </script>
+</body>
+</html>
